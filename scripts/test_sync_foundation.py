@@ -65,6 +65,19 @@ class SyncFoundationTests(unittest.TestCase):
                 self.assertNotIn('macOS 27', text)
                 self.assertIn("xcodebuild test -scheme VinoGuessrKit -destination 'platform=iOS Simulator", text)
 
+    def test_api_contract_uses_garuda_without_changing_the_web_framework(self):
+        self.sync('vinoguessr-api')
+        for name in ['AGENTS.md', 'README.md']:
+            text = (self.target / name).read_text()
+            self.assertIn('GarudaPostgres', text)
+            self.assertIn('code-first OpenAPI', text)
+            self.assertNotIn('Swift OpenAPI Generator', text)
+        self.assertIn('hand-owned Swift DTOs and Garuda routes',
+                      (self.target / 'AGENTS.md').read_text())
+        self.sync('vinoguessr-web')
+        self.assertIn('Built with Swift / Hummingbird',
+                      (self.target / 'README.md').read_text())
+
     def test_repository_workflow_pins_reusable_workflows_to_the_sha(self):
         self.sync('vinoguessr-infrastructure')
         workflow = (self.target / '.github/workflows/repository.yml').read_text()
